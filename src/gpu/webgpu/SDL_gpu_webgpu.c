@@ -1187,8 +1187,6 @@ typedef struct WebGPUCommandBuffer
     WebGPUQueuedUniformDataUpload *queuedUniformUploads;
 
     WebGPUBuffer *timestampQueryBuffer;
-    Uint32 numTimestampQueries;
-
     WebGPUBuffer *occlusionQueryBuffer;
     Uint32 occlusionQueryOffsets[MAX_OCCLUSION_QUERIES_PER_PASS];
     Uint32 occlusionQueryCount;
@@ -5318,8 +5316,6 @@ static void WEBGPU_BeginRenderPass(SDL_GPUCommandBuffer *commandBuffer, const SD
             timestampStuff.querySet = cmdBuf->renderer->timestampQuerySet;
             timestampStuff.endOfPassWriteIndex = renderPassInfo->timestamp_info->pass_end_timestamp_offset / 8;
             timestampStuff.beginningOfPassWriteIndex = renderPassInfo->timestamp_info->pass_start_timestamp_offset / 8;
-
-            cmdBuf->numTimestampQueries = (renderPassInfo->timestamp_info->pass_end_timestamp_offset / 8) + 1;
         }
     }
 
@@ -5430,7 +5426,7 @@ static void WEBGPU_EndRenderPass(SDL_GPUCommandBuffer *commandBuffer)
     wgpuRenderPassEncoderEnd(cmdBuf->renderPassEncoder);
 
     if (cmdBuf->timestampQueryBuffer != NULL) {
-        wgpuCommandEncoderResolveQuerySet(cmdBuf->encoder, cmdBuf->renderer->timestampQuerySet, 0, cmdBuf->numTimestampQueries, cmdBuf->timestampQueryBuffer->buffer, 0);
+        wgpuCommandEncoderResolveQuerySet(cmdBuf->encoder, cmdBuf->renderer->timestampQuerySet, 0, 2, cmdBuf->timestampQueryBuffer->buffer, 0);
 
         cmdBuf->timestampQueryBuffer = NULL;
     }
@@ -5533,8 +5529,6 @@ static void WEBGPU_BeginComputePass(SDL_GPUCommandBuffer *commandBuffer, const S
             timestampStuff.querySet = cmdBuf->renderer->timestampQuerySet;
             timestampStuff.endOfPassWriteIndex = computePassInfo->timestamp_info->pass_end_timestamp_offset / 8;
             timestampStuff.beginningOfPassWriteIndex = computePassInfo->timestamp_info->pass_start_timestamp_offset / 8;
-
-            cmdBuf->numTimestampQueries = (computePassInfo->timestamp_info->pass_end_timestamp_offset / 8) + 1;
         }
     }
 
@@ -5562,7 +5556,7 @@ static void WEBGPU_EndComputePass(SDL_GPUCommandBuffer *computePass)
     wgpuComputePassEncoderEnd(cmdBuf->computePassEncoder);
 
     if (cmdBuf->timestampQueryBuffer != NULL) {
-        wgpuCommandEncoderResolveQuerySet(cmdBuf->encoder, cmdBuf->renderer->timestampQuerySet, 0, cmdBuf->numTimestampQueries, cmdBuf->timestampQueryBuffer->buffer, 0);
+        wgpuCommandEncoderResolveQuerySet(cmdBuf->encoder, cmdBuf->renderer->timestampQuerySet, 0, 1, cmdBuf->timestampQueryBuffer->buffer, 0);
         cmdBuf->timestampQueryBuffer = NULL;
     }
 
